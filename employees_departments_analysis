@@ -311,5 +311,33 @@ ORDER BY Total_salary DESC;
 
 			  ORDER BY dept_total DESC;
 
+---16 Find employees who:
+--Earn more than their department's average salary.
+--Work in departments where at least 4 employees are present.
+--Their department's maximum salary is less than ₹1,50,000.
+
+  SELECT e.emp_name,d.dept_name,e.salary,
+     (SELECT AVG(e2.salary)FROM Employees e2
+	      WHERE e2.dept_id = e.dept_id) AS AVG_salary,
+		  (SELECT COUNT(e3.emp_id) FROM Employees e3
+		     WHERE e3.dept_id = e.dept_id) AS COUNT_emp
+			  FROM Employees e 
+			  JOIN Departments d
+			  ON e.dept_id = d.dept_id
+			  WHERE e.salary >
+			        (SELECT AVG(e4.salary) FROM Employees e4
+					 WHERE e4.dept_id = e.dept_id)
+
+				and e.dept_id  IN(
+                   SELECT e5.dept_id FROM Employees e5
+				   GROUP BY e5.dept_id 
+				   HAVING COUNT(*)>=3
+				   AND MAX(e5.salary) < 150000
+				   
+				)
+				
+       
+
+
  
 
