@@ -385,6 +385,76 @@ ORDER BY Total_salary DESC;
                           )
 
 						  ORDER BY e.salary DESC;
+
+
+--18--Find employees who:
+--Earn more than their department's average salary.
+--Work in departments where at least 3 employees earn more than ₹45,000.
+--Their department's total salary is greater than ₹4,00,000.
+--Their department's maximum salary is less than ₹1,80,000.
+--Their salary is lower than the second-highest distinct salary in their department.
+--Display:
+--Employee name
+--Department name
+--Salary
+--Department average salary
+--Department total salary
+--Department maximum salary
+--Department employee count
+--Salary in descending order.
+
+SELECT
+    e.emp_name,
+    d.dept_name,
+    e.salary,
+
+    (SELECT AVG(e2.salary)
+     FROM Employees e2
+     WHERE e2.dept_id = e.dept_id) AS AVG_salary,
+
+    (SELECT SUM(e3.salary)
+     FROM Employees e3
+     WHERE e3.dept_id = e.dept_id) AS TOTAL_salary,
+
+    (SELECT MAX(e4.salary)
+     FROM Employees e4
+     WHERE e4.dept_id = e.dept_id) AS MAX_salary,
+
+    (SELECT COUNT(e5.emp_id)
+     FROM Employees e5
+     WHERE e5.dept_id = e.dept_id) AS COUNT_emp
+
+FROM Employees e
+JOIN Departments d
+    ON e.dept_id = d.dept_id
+
+WHERE e.salary > (
+    SELECT AVG(e6.salary)
+    FROM Employees e6
+    WHERE e6.dept_id = e.dept_id
+)
+
+AND e.dept_id IN (
+    SELECT e7.dept_id
+    FROM Employees e7
+    GROUP BY e7.dept_id
+    HAVING SUM(CASE WHEN e7.salary > 45000 THEN 1 ELSE 0 END) >= 3
+       AND SUM(e7.salary) > 400000
+       AND MAX(e7.salary) < 180000
+)
+
+AND e.salary < (
+    SELECT MAX(e8.salary)
+    FROM Employees e8
+    WHERE e8.dept_id = e.dept_id
+      AND e8.salary < (
+          SELECT MAX(e9.salary)
+          FROM Employees e9
+          WHERE e9.dept_id = e.dept_id
+      )
+)
+
+ORDER BY e.salary DESC;
 					      
 				  
 			 
