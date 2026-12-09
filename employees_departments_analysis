@@ -335,6 +335,59 @@ ORDER BY Total_salary DESC;
 				   AND MAX(e5.salary) < 150000
 				   
 				)
+
+17----Find employees who:
+--Earn more than their department's average salary.
+--Work in departments where at least 4 employees are present.
+--Their department's total salary is greater than ₹3,50,000.
+--Their department's minimum salary is greater than ₹35,000.
+--Their salary is not the highest in their department.
+--Display:
+-- Employee name
+--Department name
+-- Salary
+-- Department average salary
+--Department total salary
+--Department minimum salary
+--Department employee count
+-- Salary in descending order.
+
+
+
+ SELECT e.emp_name, d.dept_name,e.salary,
+        (SELECT AVG(e2.salary) FROM Employees e2
+		    WHERE e2.dept_id = e.dept_id) AS AVG_salary,
+			(SELECT SUM(e3.salary) FROM Employees e3
+			   WHERE e3.dept_id = e.dept_id) AS Total_salary,
+			   (SELECT MIN(e4.salary) FROM Employees e4
+			      WHERE e4.dept_id = e.dept_id) AS MIN_salary,
+				   (SELECT COUNT(e5.salary)FROM Employees e5
+				      WHERE e5.dept_id = e.dept_id)AS COUNT_emp
+					  FROM Employees e
+					  JOIN Departments d
+					  ON e.dept_id = d.dept_id
+					    WHERE e.salary > (
+                        SELECT AVG(e5.salary)FROM Employees e5
+						WHERE e5.dept_id = e.dept_id
+						)
+						 AND e.dept_id IN(
+                            SELECT e6.dept_id FROM Employees e6
+							  GROUP BY e6.dept_id
+							  HAVING COUNT(*)>=4
+							  AND SUM(e6.salary)> 350000
+							  AND MIN(e6.salary)>35000
+						 )
+
+						 AND e.salary < (
+                            SELECT MAX(e7.salary)
+                              FROM Employees e7
+                          WHERE e7.dept_id = e.dept_id
+                          )
+
+						  ORDER BY e.salary DESC;
+					      
+				  
+			 
 				
        
 
