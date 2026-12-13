@@ -456,6 +456,35 @@ AND e.salary < (
 
 ORDER BY e.salary DESC;
 
+
+--19        SELECT e.emp_name,e.salary,d.dept_name,
+		   (SELECT AVG(e2.salary)FROM Employees e2
+		     WHERE e2.dept_id=e.dept_id) AS AVG_salary,
+			   (SELECT MIN(e3.salary) FROM Employees e3
+			      WHERE e3.dept_id = e.dept_id) AS MIN_salary,
+                      (SELECT SUM(e4.salary)FROM Employees e4
+					    WHERE e4.dept_id = e.dept_id )AS TOTAL_salary
+						FROM Employees e
+						JOIN Departments d
+						ON e.dept_id = d.dept_id
+						   WHERE e.salary < (
+                              SELECT AVG(e5.salary)FROM Employees e5
+							  WHERE e5.dept_id = e.dept_id
+						   )
+						    AND e.dept_id IN(
+                                SELECT e6.dept_id FROM Employees e6
+								GROUP BY e6.dept_id
+								HAVING COUNT(*)>=4
+								  AND SUM(e6.salary) > 500000
+								  AND MIN(e6.salary) > 35000
+								  AND MAX(e6.salary) > 100000
+							)
+							AND e.salary <> (
+                             SELECT MAX(e7.salary)FROM Employees e7
+							 WHERE e7.dept_id = e.dept_id
+							)
+							 ORDER BY e.salary ASC;
+
 					      
 				  
 			 
