@@ -457,7 +457,23 @@ AND e.salary < (
 ORDER BY e.salary DESC;
 
 
---19        SELECT e.emp_name,e.salary,d.dept_name,
+--19   -- Find employees who meet all the following conditions:
+--Earn less than their department's average salary.
+-- Work in departments having at least 4 employees.
+ --The department's total salary is greater than ₹5,00,000.
+--The department's minimum salary is greater than ₹35,000.
+-- The department's maximum salary is greater than ₹1,00,000.
+--Their salary is not equal to the department's highest salary.
+--Display:
+--Employee name
+--Department name
+--Salary
+--Department average salary
+--Minimum salary
+--Total department salary
+-- Salary in ascending order.
+
+        SELECT e.emp_name,e.salary,d.dept_name,
 		   (SELECT AVG(e2.salary)FROM Employees e2
 		     WHERE e2.dept_id=e.dept_id) AS AVG_salary,
 			   (SELECT MIN(e3.salary) FROM Employees e3
@@ -485,12 +501,95 @@ ORDER BY e.salary DESC;
 							)
 							 ORDER BY e.salary ASC;
 
-					      
-				  
-			 
-				
-       
 
+--20  --Find employees who meet all the following conditions:
+1.--Earn more than their department's average salary.
+2-- Work in departments having at least 3 employees.
+3.--Department's total salary is greater than ₹6,00,000.
+4-- Department's minimum salary is less than ₹40,000.
+5. --Department's maximum salary is less than ₹2,00,000.
+6.-- Their salary is not equal to the department's lowest salary.
+--Display:
+--Employee name
+--Department name
+-- Salary
+--Department average salary
+-- --Department maximum salary
+--Department employee count
+--Salary in descending order.
 
- 
+  SELECT e.emp_name,e.salary,d.dept_name,
+    (SELECT AVG(e2.salary)FROM Employees e2
+	   WHERE e2.dept_id = e.dept_id)AS AVG_salary,
+	   (SELECT MAX(e3.salary)FROM Employees e3
+	     WHERE e3.dept_id = e.dept_id) AS MAX_salary,
+		   (SELECT COUNT(e4.emp_id)FROM Employees e4
+		     WHERE e4.dept_id = e.dept_id)AS EMP_COUNT
+			  FROM Employees e
+			  JOIN Departments d
+			  ON e.dept_id = d.dept_id
+			   WHERE e.salary > (
+                    SELECT AVG(e6.salary)FROM Employees e6
+					WHERE e6.dept_id = e.dept_id			
+					)
+					AND e.dept_id IN(
+                     SELECT e7.dept_id  FROM Employees e7
+					 GROUP BY e7.dept_id 
+					 HAVING COUNT(*) >=3
+					 AND SUM(e7.salary)> 600000
+				     AND MIN(e7.salary)<40000
+					 AND MAX(e7.salary) < 200000
+					)
+					AND e.salary <>(
+                        SELECT MIN(e8.salary)FROM Employees e8
+						WHERE e8.dept_id = e.dept_id
+					)
+					ORDER BY e.salary DESC;
 
+--21	--Find employees who meet all the following conditions:
+--Earn more than their department's average salary.
+-- Work in departments having at least 5 employees.
+-- Department's total salary is greater than ₹7,00,000.
+-- Department's average salary is less than ₹1,20,000.
+--Department's minimum salary is greater than ₹30,000.
+--Their salary is less than the department's second-highest distinct salary.
+--Display:
+---Employee name
+--Department name
+--Salary
+-- Department average salary
+--Department total salary
+-- Department employee count
+--Sort: Salary in descending order
+	 SELECT e.emp_name,e.salary,d.dept_name,
+	     (SELECT AVG(e2.salary)FROM Employees e2
+		   WHERE e2.dept_id = e.dept_id)AS AVG_salary,
+		   (SELECT SUM(e3.salary)FROM Employees e3
+		     WHERE e3.dept_id = e.dept_id)AS TOTAL_salary,
+			 (SELECT COUNT(e4.emp_id)FROM Employees e4
+			      WHERE e4.dept_id = e.dept_id)AS EMP_count
+				  FROM Employees e
+				  JOIN Departments d
+				  ON e.dept_id = d.dept_id
+				   WHERE e.salary >(
+                    SELECT AVG(e5.salary)FROM Employees e5
+					   WHERE e5.dept_id = e.dept_id
+				   )
+				  AND e.dept_id IN (
+                   SELECT e6.dept_id FROM Employees e6
+				   GROUP BY e6.dept_id
+				   HAVING COUNT(*)>=5
+				    AND SUM(e6.salary)>700000
+					AND AVG(e6.salary)<120000
+					AND MIN(e6.salary) >30000
+				  )	 
+				  AND e.salary< (
+                      SELECT MIN(e7.salary)FROM Employees e7
+					  WHERE e7.dept_id = e.dept_id
+					  AND e7.salary >(
+                           SELECT MIN(e8.salary)FROM Employees e8
+						     WHERE e8.dept_id = e.dept_id
+					  )
+				  )
+				   ORDER BY salary DESC;
+  
